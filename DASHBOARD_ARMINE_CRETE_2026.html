@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crète 2026 · Florian &amp; Arminé · Travel Differently</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    :root {
+      --primary: #001427;
+      --accent: #e98a15;
+      --success: #2a9d8f;
+      --info: #4a90d9;
+      --pending: #e07a7a;
+      --bg: #f8f9fa;
+      --white: #fff;
+      --text: #333;
+      --muted: #666;
+      --border: #eaeaea;
+      --romantic: #fdf6f0;
+      --romantic-border: #f0d9c8;
+      --birthday: #fff5f8;
+      --birthday-border: #f0c4d4;
+    }
+    * { box-sizing: border-box; }
+    body { font-family: Inter, sans-serif; background: var(--bg); color: var(--text); margin: 0; line-height: 1.55; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 1rem 1.25rem 2.5rem; }
+    header {
+      background: var(--primary); color: #fff;
+      padding: 2rem 1.25rem 1.5rem;
+      border-radius: 0 0 1.25rem 1.25rem; margin-bottom: 0;
+    }
+    header h1 { margin: 0; font-family: Poppins, sans-serif; font-size: 1.65rem; font-weight: 700; }
+    header .subtitle { margin: .45rem 0 0; opacity: .88; font-size: .92rem; }
+    header .meta { margin: .6rem 0 0; font-size: .78rem; opacity: .65; }
+    nav.topnav {
+      position: sticky; top: 0; z-index: 900;
+      background: var(--white); border-bottom: 1px solid var(--border);
+      padding: .55rem 1.25rem; overflow-x: auto; white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0,0,0,.05);
+    }
+    nav.topnav a {
+      display: inline-block; margin-right: .85rem;
+      font-size: .74rem; font-weight: 600; color: var(--primary);
+      text-decoration: none; padding: .25rem 0;
+      border-bottom: 2px solid transparent;
+    }
+    nav.topnav a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+    .kpi { display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem; margin: 1.25rem 0; }
+    @media (max-width: 700px) { .kpi { grid-template-columns: repeat(2, 1fr); } }
+    .kpi div {
+      background: var(--white); border: 1px solid var(--border); border-radius: .65rem;
+      padding: .75rem .5rem; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,.03);
+    }
+    .kpi b { display: block; font-size: 1.25rem; color: var(--primary); font-weight: 800; }
+    .kpi span { font-size: .6rem; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+    .kpi .accent b { color: var(--accent); }
+    .kpi .success b { color: var(--success); }
+    .grid { display: grid; grid-template-columns: 1fr 310px; gap: 1.2rem; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--white); border: 1px solid var(--border); border-radius: .85rem;
+      padding: 1.2rem; margin-bottom: 1.2rem; box-shadow: 0 3px 12px rgba(0,0,0,.04);
+    }
+    .card h2 { font-family: Poppins, sans-serif; font-size: .95rem; margin: 0 0 .9rem; color: var(--primary); }
+    .card h3 { font-size: .82rem; margin: 1rem 0 .5rem; color: var(--primary); font-weight: 700; }
+    .card p.lead { font-size: .82rem; color: var(--muted); margin: 0 0 1rem; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: .78rem; min-width: 720px; }
+    table.table-wide { min-width: 1100px; font-size: .72rem; }
+    .trajet-note { font-size: .72rem; color: var(--muted); margin: 0 0 .85rem; line-height: 1.5; }
+    .alert-warning {
+      background: rgba(233,138,21,.1); border: 1px solid rgba(233,138,21,.35);
+      border-radius: .65rem; padding: .75rem .9rem; margin-bottom: .85rem;
+      font-size: .74rem; line-height: 1.55; color: var(--text);
+    }
+    .alert-warning strong { color: var(--primary); }
+    td.trajet-col { font-size: .68rem; color: var(--muted); white-space: nowrap; }
+    th {
+      text-align: left; padding: .55rem .5rem; border-bottom: 2px solid var(--border);
+      color: var(--muted); font-size: .6rem; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap;
+    }
+    td { padding: .7rem .5rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    tr.row-ok { background: rgba(42,157,143,.06); }
+    tr.row-wait { background: rgba(233,138,21,.07); }
+    tr.row-pending { background: rgba(224,122,122,.07); }
+    tr.row-free { background: rgba(0,0,0,.02); }
+    .j { font-weight: 800; color: var(--primary); white-space: nowrap; }
+    .tag {
+      display: inline-block; padding: .15rem .5rem; border-radius: 1rem;
+      font-size: .58rem; font-weight: 700; text-transform: uppercase; white-space: nowrap;
+    }
+    .tag-ok { background: rgba(42,157,143,.15); color: var(--success); }
+    .tag-wait { background: rgba(233,138,21,.15); color: #b56a0a; }
+    .tag-pending { background: rgba(224,122,122,.15); color: #c44; }
+    .tag-free { background: #eee; color: #666; }
+    .tag-accord { background: rgba(74,144,217,.15); color: var(--info); }
+    .tag-reco { background: rgba(233,138,21,.2); color: #8a5200; }
+    #map { height: 460px; min-height: 460px; border-radius: .6rem; background: #e8ecef; z-index: 1; }
+    .map-controls { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; margin-bottom: .75rem; font-size: .78rem; }
+    .map-controls label { display: flex; align-items: center; gap: .35rem; cursor: pointer; margin: 0; }
+    .map-controls input { margin: 0; accent-color: var(--accent); }
+    .legend { display: flex; flex-wrap: wrap; gap: .5rem 1rem; font-size: .7rem; color: var(--muted); margin-top: .55rem; }
+    .legend span { display: flex; align-items: center; gap: .3rem; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.15); flex-shrink: 0; }
+    .panel-dark { background: var(--primary); color: #fff; border: none; }
+    .panel-dark h2 { color: var(--accent); }
+    .panel-dark ul { margin: 0; padding-left: 1.1rem; font-size: .8rem; line-height: 1.65; }
+    .panel-todo { background: rgba(233,138,21,.08); border: 1px solid rgba(233,138,21,.28); }
+    .panel-todo h2 { color: #7a4800; }
+    .panel-todo ul { margin: 0; padding-left: 1.1rem; font-size: .8rem; line-height: 1.65; color: #5a3800; }
+    .romantic, .birthday {
+      border-radius: .85rem; padding: 1.4rem 1.3rem; margin-bottom: 1.2rem;
+    }
+    .romantic { background: var(--romantic); border: 1px solid var(--romantic-border); }
+    .birthday { background: var(--birthday); border: 1px solid var(--birthday-border); }
+    .romantic h2, .birthday h2 { font-family: Poppins, sans-serif; font-size: 1rem; margin: 0 0 .15rem; }
+    .romantic h2 { color: #8b4a2a; }
+    .birthday h2 { color: #8b3a5a; }
+    .romantic .intro, .birthday .intro { font-size: .82rem; margin: 0 0 1rem; }
+    .romantic .intro { color: #9a6b55; }
+    .birthday .intro { color: #9a5570; }
+    .moments, .options-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: .65rem; list-style: none; margin: 0; padding: 0;
+    }
+    .moments li, .option-card {
+      background: var(--white); border-radius: .6rem; padding: .85rem .9rem; font-size: .82rem;
+    }
+    .moments li { border: 1px solid var(--romantic-border); display: flex; align-items: flex-start; gap: .55rem; }
+    .option-card { border: 1px solid var(--border); }
+    .option-card.reco { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(233,138,21,.25); }
+    .option-card.birthday-opt { border-color: var(--birthday-border); }
+    .option-card.birthday-opt.reco { border-color: #c96b8a; box-shadow: 0 0 0 2px rgba(201,107,138,.2); }
+    .moments .heart { color: #d4726a; font-size: 1rem; line-height: 1.2; flex-shrink: 0; }
+    .moments strong, .option-card strong { display: block; color: #6b3d28; font-size: .86rem; margin-bottom: .2rem; }
+    .option-card strong { color: var(--primary); }
+    .moments span, .option-card .detail { color: var(--muted); font-size: .76rem; line-height: 1.5; }
+    .option-card .price { font-size: .72rem; font-weight: 700; color: var(--accent); margin-top: .4rem; }
+    .option-card .reco-badge {
+      display: inline-block; font-size: .58rem; font-weight: 700; text-transform: uppercase;
+      background: var(--accent); color: #fff; padding: .1rem .4rem; border-radius: 1rem; margin-bottom: .35rem;
+    }
+    .decision-list { list-style: none; margin: 0; padding: 0; }
+    .decision-item {
+      display: flex; align-items: flex-start; gap: .65rem;
+      padding: .75rem 0; border-bottom: 1px solid var(--border); font-size: .82rem;
+    }
+    .decision-item:last-child { border-bottom: none; }
+    .decision-item input[type=checkbox] {
+      width: 18px; height: 18px; margin-top: .15rem; flex-shrink: 0; accent-color: var(--success); cursor: pointer;
+    }
+    .decision-item.checked { opacity: .55; }
+    .decision-item.checked .dec-title { text-decoration: line-through; }
+    .dec-body { flex: 1; }
+    .dec-title { font-weight: 700; color: var(--primary); margin-bottom: .15rem; }
+    .dec-meta { font-size: .74rem; color: var(--muted); line-height: 1.5; }
+    .dec-question { font-size: .74rem; color: var(--accent); font-weight: 600; margin-top: .25rem; }
+    .rank-list { margin: 0; padding: 0; list-style: none; }
+    .rank-list li {
+      display: flex; gap: .65rem; padding: .65rem 0; border-bottom: 1px solid var(--border); font-size: .8rem;
+    }
+    .rank-list li:last-child { border-bottom: none; }
+    .rank-num {
+      font-weight: 800; color: var(--accent); font-size: .9rem; min-width: 1.5rem;
+    }
+    .rank-body strong { display: block; color: var(--primary); }
+    .rank-body span { color: var(--muted); font-size: .74rem; }
+    .avoid-list { margin: 0; padding-left: 1.1rem; font-size: .78rem; color: #7a3030; line-height: 1.65; }
+    .section-full { margin-top: .5rem; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 700px) { .two-col { grid-template-columns: 1fr; } }
+    .progress-bar {
+      background: rgba(0,20,39,.06); border-radius: 1rem; height: 8px; margin: .5rem 0 1rem; overflow: hidden;
+    }
+    .progress-fill { background: var(--success); height: 100%; border-radius: 1rem; transition: width .3s; }
+    .progress-label { font-size: .72rem; color: var(--muted); }
+    .footer-note { text-align: center; font-size: .72rem; color: var(--muted); margin-top: 1.5rem; }
+    .alert-p0 {
+      background: rgba(224,122,122,.1); border: 2px solid var(--pending); border-radius: .85rem;
+      padding: 1.2rem 1.3rem; margin-bottom: 1.2rem;
+    }
+    .alert-p0 h2 { font-family: Poppins, sans-serif; font-size: .95rem; margin: 0 0 .6rem; color: #a33; }
+    .alert-p0 p, .alert-p0 li { font-size: .82rem; color: var(--text); }
+    .alert-p0 ul { margin: .5rem 0 0; padding-left: 1.2rem; line-height: 1.6; }
+    .priority {
+      background: #eef6fc; border: 1px solid #b8d4e8; border-radius: .85rem;
+      padding: 1.4rem 1.3rem; margin-bottom: 1.2rem;
+    }
+    .priority h2 { font-family: Poppins, sans-serif; font-size: 1rem; margin: 0 0 .15rem; color: #2a5a7a; }
+    .priority .intro { font-size: .82rem; color: #4a7088; margin: 0 0 1rem; }
+    .timeline { display: grid; gap: .55rem; margin: 0; padding: 0; list-style: none; }
+    .timeline li {
+      background: var(--white); border: 1px solid #b8d4e8; border-radius: .6rem;
+      padding: .75rem .9rem; font-size: .8rem;
+      display: grid; grid-template-columns: 72px 1fr; gap: .65rem; align-items: start;
+    }
+    .timeline .when { font-weight: 800; color: #2a5a7a; font-size: .72rem; text-transform: uppercase; }
+    .timeline strong { display: block; color: var(--primary); margin-bottom: .15rem; }
+    .timeline span { color: var(--muted); font-size: .76rem; line-height: 1.5; }
+    .timeline li.reco { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(233,138,21,.2); }
+    .timeline li.skip { opacity: .55; }
+    .btn-reset {
+      font-size: .72rem; background: none; border: 1px solid var(--border); border-radius: .4rem;
+      padding: .3rem .6rem; cursor: pointer; color: var(--muted); margin-top: .5rem;
+    }
+    .btn-reset:hover { border-color: var(--accent); color: var(--accent); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="wrap" style="padding:0">
+      <h1>Crète · 24 juin → 5 juillet 2026 · Florian &amp; Arminé</h1>
+      <p class="subtitle">11 nuits · 4 bases · Plan A · modif Triopetra en attente</p>
+      <p class="meta">Dashboard mis à jour le 19 juin 2026 · Travel Differently</p>
+    </div>
+  </header>
+
+  <nav class="topnav">
+    <a href="#charge-voyage">Charge voyage</a>
+    <a href="#checklist-depart">Checklist départ</a>
+    <a href="#alerte-logement">Triopetra</a>
+    <a href="#decisions">Décisions</a>
+    <a href="#elafonisi">Elafonisi</a>
+    <a href="#anniversaire">Anniversaire</a>
+    <a href="#logements">Logements</a>
+    <a href="#activites">Activités</a>
+    <a href="#trajets">Trajets</a>
+    <a href="#programme">Programme</a>
+    <a href="#sunsets">Couchers de soleil</a>
+    <a href="#restaurants">Restaurants</a>
+    <a href="#carte">Carte</a>
+    <a href="#moments">Moments couple</a>
+  </nav>
+
+  <div class="wrap">
+
+    <div class="kpi">
+      <div class="success"><b>10/11</b><span>Nuits confirmées</span></div>
+      <div class="accent"><b>1</b><span>Nuit en attente (modif Airbnb)</span></div>
+      <div class="success"><b>6</b><span>Activités confirmées</span></div>
+      <div><b>~1 391 €</b><span>Logements + voiture</span></div>
+    </div>
+
+    <!-- CHECKLIST DÉPART T-5 -->
+    <div class="priority section-full" id="checklist-depart">
+      <h2>Checklist départ T-5 (24 juin)</h2>
+      <p class="intro">Actions Florian avant le vol · cocher au fur et à mesure.</p>
+      <ul class="decision-list" data-group="depart">
+        <li class="decision-item" data-id="dep-milia"><input type="checkbox" id="cb-dep-milia"><div class="dec-body"><div class="dec-title">Milia 508 € viré + mail payment sent</div><div class="dec-meta">Virement lundi 22/06 · ref HZR57T5PNQS8</div></div></li>
+        <li class="decision-item" data-id="dep-triopetra"><input type="checkbox" id="cb-dep-triopetra"><div class="dec-body"><div class="dec-title">Triopetra modif 29→03 confirmée par Ioannis</div><div class="dec-meta">Message Airbnb envoyé · plan B : nuit Réthymnon 29/06</div></div></li>
+        <li class="decision-item" data-id="dep-avli"><input type="checkbox" id="cb-dep-avli"><div class="dec-body"><div class="dec-title">Avli réservé J10 ~21h (anniversaire)</div><div class="dec-meta">Action : <a href="ACTION_RESERVER_AVLI_J10_2026.md">ACTION_RESERVER_AVLI_J10_2026.md</a> · fallback Prima Plora ou Raki Ba Raki</div></div></li>
+        <li class="decision-item" data-id="dep-daneri"><input type="checkbox" id="cb-dep-daneri"><div class="dec-body"><div class="dec-title">DanEri ou Falassarna tranché J5</div><div class="dec-meta">Deadline <strong>24/06</strong> · sans réponse = Falassarna (journée plus fluide) · ne pas payer 200 € en ligne</div></div></li>
+        <li class="decision-item" data-id="dep-manousakis"><input type="checkbox" id="cb-dep-manousakis"><div class="dec-body"><div class="dec-title">Manousakis confirmé par écrit (27/06 14h)</div><div class="dec-meta">Relance Alexandra · brouillon prêt</div></div></li>
+        <li class="decision-item" data-id="dep-kayak"><input type="checkbox" id="cb-dep-kayak"><div class="dec-body"><div class="dec-title">Kayak Ilingas 1/07 10h confirmé</div><div class="dec-meta">Form + mail Stelios envoyés · attente Enjoy-Crete</div></div></li>
+        <li class="decision-item" data-id="dep-cash"><input type="checkbox" id="cb-dep-cash"><div class="dec-body"><div class="dec-title">Cash retiré (420 € max)</div><div class="dec-meta">170 Vamos + 80 kayak + 170 DanEri si OK</div></div></li>
+        <li class="decision-item" data-id="dep-pdf"><input type="checkbox" id="cb-dep-pdf"><div class="dec-body"><div class="dec-title">PDF confirmations (vol, Gomega, Milia, Arcus, Airbnb)</div><div class="dec-meta">Voucher Gomega à vérifier</div></div></li>
+        <li class="decision-item" data-id="dep-contacts"><input type="checkbox" id="cb-dep-contacts"><div class="dec-body"><div class="dec-title">Numéros Alexandra / Stelios / Dinos dans le téléphone</div><div class="dec-meta">Contacts partenaires sur place</div></div></li>
+      </ul>
+    </div>
+
+    <!-- CHARGE VOYAGE -->
+    <div class="card section-full" id="charge-voyage">
+      <h2>Charge voyage (vue couple)</h2>
+      <p class="lead">3 jours denses assumés · le reste raisonnable ou light · pas de restructuration (Stagakis 3/07 conservé).</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Jour</th><th>Date</th><th>Charge</th><th>Garde-fou</th></tr></thead>
+          <tbody>
+            <tr class="row-wait"><td class="j">J4</td><td>27/06</td><td>Forte</td><td>Canée court · couper Canée si Manousakis déborde</td></tr>
+            <tr class="row-pending"><td class="j">J5</td><td>28/06</td><td>Très forte</td><td><strong>DanEri ou Falassarna avant 24/06</strong> · Falassarna = moins de course</td></tr>
+            <tr class="row-ok"><td class="j">J9</td><td>2/07</td><td>Faible</td><td>Tampon Sud avant transfert</td></tr>
+            <tr class="row-pending"><td class="j">J10</td><td>3/07</td><td>Forte (anniv.)</td><td>Georgioupoli 30 min · repos Arcus 13h–15h30 · Avli booké</td></tr>
+            <tr class="row-ok"><td class="j">J11</td><td>4/07</td><td>Moyenne+</td><td>Soir libre</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TRIOPETRA MODIF -->
+    <div class="alert-p0 section-full" id="alerte-logement">
+      <h2>Triopetra Notos : modif Airbnb 29/06→03/07 en attente</h2>
+      <p><strong>Résa actuelle :</strong> 30/06→03/07 (3 nuits, ~316 €) · early check-in 30/06 + parking OK (Ioannis).</p>
+      <p style="margin:.6rem 0 0"><strong>Modif demandée :</strong> 29/06→03/07 (4 nuits) · +105,24 € · total <strong>420,98 €</strong> · message Ioannis envoyé.</p>
+      <p style="margin:.75rem 0 0"><strong>Plan B :</strong> si refus ou trop cher, 1 nuit hôtel Réthymnon 29/06 (~80–120 €) + check-in Triopetra 30/06 comme prévu. Annulation partielle possible avant <strong>22/06 16h</strong> si refus.</p>
+      <p style="margin:.75rem 0 0"><strong>Écartés :</strong> Varkotopi · White River · Cretan Gea · Kapsaliana (budget).</p>
+    </div>
+
+    <!-- ELAFONISI PRIORITÉ -->
+    <div class="priority section-full" id="elafonisi">
+      <h2>Priorité Arminé : Elafonisi</h2>
+      <p class="intro">Plage de sable rose et lagon turquoise, extrême sud-ouest de la Crète. Seule fenêtre logique depuis la base Milia : <strong>vendredi 28 juin (J5)</strong>, en matinée tôt.</p>
+      <ul class="timeline">
+        <li class="reco">
+          <span class="when">J5 · 28/06</span>
+          <div>
+            <strong>Elafonisi matin (priorité)</strong>
+            <span>Départ Milia <strong>7h30</strong> · route ~1h15 via gorge de Topolia · arrivée ~9h avant la foule · 3-4h sur place (baignade, lagon, photo couple) · déjeuner sur la plage · accès libre.</span>
+          </div>
+        </li>
+        <li class="reco">
+          <span class="when">J5 · soir</span>
+          <div>
+            <strong>Catamaran sunset Elafonisi (rêve Florian)</strong>
+            <span>DanEri Yachts, départ <strong>Paleochora 17h</strong> · mail booking 18/06 · <strong>170 € pour 2</strong> · deadline réponse <strong>24/06</strong> · ne pas payer 200 € en ligne</span>
+          </div>
+        </li>
+        <li>
+          <span class="when">J5 · soir alt.</span>
+          <div>
+            <strong>Falassarna sunset (plan B)</strong>
+            <span>Elafonisi → Falassarna ~35 min si catamaran indispo. Coucher de soleil ~19h30, retour Milia ~45 min.</span>
+          </div>
+        </li>
+        <li>
+          <span class="when">J3 · 26/06</span>
+          <div>
+            <strong>Balos (déjà pris)</strong>
+            <span>Lagune nord-ouest, départ 6h30. Impossible d'enchaîner Elafonisi le même jour (3h+ de route cumulée).</span>
+          </div>
+        </li>
+        <li class="skip">
+          <span class="when">J4 · 27/06</span>
+          <div>
+            <strong>Pas Elafonisi</strong>
+            <span>Journée Theriso + Aptera + Canée + Manousakis déjà complète.</span>
+          </div>
+        </li>
+        <li class="skip">
+          <span class="when">J6+</span>
+          <div>
+            <strong>Pas depuis le Sud</strong>
+            <span>Base sud trop loin (~2h30 aller-retour). Elafonisi = uniquement pendant les 4 nuits Milia.</span>
+          </div>
+        </li>
+      </ul>
+      <p class="intro" style="margin:1rem 0 0;font-size:.78rem">Cretan Gea et Varkotopi : déclinés. Dounias : descopé pour ce voyage.</p>
+    </div>
+
+    <!-- SECTION DÉCISIONS -->
+    <div class="card section-full" id="decisions">
+      <h2>Discussion Arminé : cocher au fur et à mesure</h2>
+      <p class="lead">Liste complète de tout ce qu'on peut décider ensemble. Cochez chaque point validé. Les choix sont sauvegardés dans le navigateur.</p>
+      <div class="progress-label"><span id="progress-text">0 / 0 décisions prises</span></div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+      <h3>Logements (4 choix structurants)</h3>
+      <ul class="decision-list" data-group="logement">
+        <li class="decision-item" data-id="milia-large">
+          <input type="checkbox" id="cb-milia-large">
+          <div class="dec-body">
+            <div class="dec-title">Milia Large 508€ (4 nuits, 25→29/06) · confirmé</div>
+            <div class="dec-meta">Confirmation HZR57T5PNQS8 · IBAN reçu · virement <strong>22/06</strong> + mail payment sent.</div>
+          </div>
+        </li>
+        <li class="decision-item" data-id="milia-suite">
+          <input type="checkbox" id="cb-milia-suite">
+          <div class="dec-body">
+            <div class="dec-title">Milia Suite 520€ (4 nuits, PDJ)</div>
+            <div class="dec-meta">Suite 1 ou 7, plus grand, terrasse possible. Même base montagne, expérience plus premium.</div>
+            <div class="dec-question">Large ou Suite : laquelle te parle le plus ?</div>
+          </div>
+        </li>
+        <li class="decision-item" data-id="nuit-canee">
+          <input type="checkbox" id="cb-nuit-canee">
+          <div class="dec-body">
+            <div class="dec-title">Option 3n Milia + 1n Canée (Casa Leone ~200€+)</div>
+            <div class="dec-meta">Nuit 28→29 dans la vieille ville vénitienne. Palais de 1650, ruelles, port illuminé. Mail envoyé 4/06.</div>
+            <div class="dec-question">Tu préfères 4 nuits montagne ou 3n montagne + 1n ville ?</div>
+          </div>
+        </li>
+        <li class="decision-item" data-id="kapsaliana">
+          <input type="checkbox" id="cb-kapsaliana">
+          <div class="dec-body">
+            <div class="dec-title">Kapsaliana Village · écarté (budget)</div>
+            <div class="dec-meta">~300 €/nuit × 3 = ~1 000 €. Trop cher pour ce bloc. Base Sud Plakias / Agios Pavlos à la place.</div>
+          </div>
+        </li>
+        <li class="decision-item" data-id="triopetra-notos">
+          <input type="checkbox" id="cb-triopetra-notos">
+          <div class="dec-body">
+            <div class="dec-title">Triopetra Notos Airbnb · modif 29/06→03/07 (4 nuits)</div>
+            <div class="dec-meta">~421 € total · early check-in + parking OK · message Ioannis envoyé · attente acceptation.</div>
+          </div>
+        </li>
+        <li class="decision-item" data-id="white-river">
+          <input type="checkbox" id="cb-white-river">
+          <div class="dec-body">
+            <div class="dec-title">White River Studio 12 · écarté (zone)</div>
+            <div class="dec-meta">Makrigialos (SE Crète). Dispo à partir du 1/07 seulement, payant, ~3h de Preveli. Incompatible programme Sud.</div>
+          </div>
+        </li>
+      </ul>
+
+      <h3>Activités payantes ou à confirmer</h3>
+      <ul class="decision-list" data-group="activite">
+        <li class="decision-item" data-id="vamos">
+          <input type="checkbox" id="cb-vamos">
+          <div class="dec-body">
+            <div class="dec-title">Atelier cuisine Vamos, 26/06 16h · confirmé</div>
+            <div class="dec-meta">170 € cash sur place · Fabrica 1846, Koula, ~4h.</div>
+          </div>
+        </li>
+        <li class="decision-item" data-id="dounias" style="opacity:.55">
+          <input type="checkbox" id="cb-dounias" disabled>
+          <div class="dec-body">
+            <div class="dec-title">Dounias · descopé</div>
+            <div class="dec-meta">Vamos retenu pour l'atelier cuisine.</div>
+          </div>
+        </li>
+        <li class="decision-item" data-id="cretan-gea" style="opacity:.55">
+          <input type="checkbox" id="cb-cretan-gea" disabled>
+          <div class="dec-body">
+            <div class="dec-title">Cretan Gea · décliné</div>
+            <div class="dec-meta">Mail déclinaison envoyé 15/06 · Elafonisi J5 prioritaire.</div>
+          </div>
+        </li>
+        <li class="decision-item" data-id="kayak-info">
+          <input type="checkbox" id="cb-kayak-info">
+          <div class="dec-body">
+            <div class="dec-title">Kayak Ilingas 1/07 10h · soumis</div>
+            <div class="dec-meta">80 € cash · form + mail Stelios 18/06 · attente confirmation système.</div>
+          </div>
+        </li>
+        <li class="decision-item" data-id="manousakis-book">
+          <input type="checkbox" id="cb-manousakis-book">
+          <div class="dec-body">
+            <div class="dec-title">Manousakis 27/06 14h · booké site · relance P0</div>
+            <div class="dec-meta">5 vins gratuits · 2 Reels + stories sous 10 j · Alexandra sans confirmation écrite.</div>
+          </div>
+        </li>
+        <li class="decision-item" data-id="peskesi">
+          <input type="checkbox" id="cb-peskesi">
+          <div class="dec-body">
+            <div class="dec-title">Peskesi dîner 4/07 soir (Héraklion)</div>
+            <div class="dec-meta">Farm-to-table, ferme bio Demeter, EU Organic Awards. Mail envoyé 27/05, attente réponse. Journée chargée (Lyrarakis 11h30).</div>
+            <div class="dec-question">On garde Peskesi pour le soir du 4/07 ?</div>
+          </div>
+        </li>
+      </ul>
+
+      <h3>Excursions libres (oui/non rapide)</h3>
+      <ul class="decision-list" data-group="excursion">
+        <li class="decision-item" data-id="balos">
+          <input type="checkbox" id="cb-balos">
+          <div class="dec-body">
+            <div class="dec-title">Balos, 26/06 matin 6h30</div>
+            <div class="dec-meta">Lagune iconique avant les croisières. Départ très tôt depuis Milia (~1h). Non négociable si on veut la lagune sans foule.</div>
+          </div>
+        </li>
+        <li class="decision-item" data-id="theriso-aptera">
+          <input type="checkbox" id="cb-theriso-aptera">
+          <div class="dec-body">
+            <div class="dec-title">Theriso gorge + Aptera, 27/06 matin</div>
+            <div class="dec-meta">Gorge verdoyante (accès libre) + ruines romaines photogéniques. Puis Canée l'après-midi.</div>
+          </div>
+        </li>
+        <li class="decision-item" data-id="elafonisi">
+          <input type="checkbox" id="cb-elafonisi">
+          <div class="dec-body">
+            <div class="dec-title">Elafonisi, 28/06 matin 7h30 (priorité Arminé)</div>
+            <div class="dec-meta">Sable rose, lagon turquoise. Départ Milia ~1h15. Seul créneau logique pendant les 4 nuits Ouest. Accès libre.</div>
+            <div class="dec-question">Validé : journée plage prioritaire.</div>
+          </div>
+        </li>
+        <li class="decision-item" data-id="falassarna">
+          <input type="checkbox" id="cb-falassarna">
+          <div class="dec-body">
+            <div class="dec-title">Falassarna sunset, 28/06 soir (après Elafonisi)</div>
+            <div class="dec-meta">Enchaînement même jour : Elafonisi → Falassarna ~35 min. Sunset ~19h30. Pas 3 jours plage séparés (Balos J3, Elafonisi+Falassarna J5).</div>
+          </div>
+        </li>
+        <li class="decision-item" data-id="rethymnon-jour">
+          <input type="checkbox" id="cb-rethymnon-jour">
+          <div class="dec-body">
+            <div class="dec-title">Réthymnon journée, 29/06</div>
+            <div class="dec-meta">Vieille ville vénitienne, port, pause café. Route vers le Sud (Plakias / Agios Pavlos) en fin de journée.</div>
+          </div>
+        </li>
+        <li class="decision-item" data-id="imbros-frango">
+          <input type="checkbox" id="cb-imbros-frango">
+          <div class="dec-body">
+            <div class="dec-title">Imbros gorge + Frangokastello, 30/06</div>
+            <div class="dec-meta">Randonnée 7 km (2h, moins bondée que Samaria) + château vénitien sur plage de sable blanc. Accès libre.</div>
+          </div>
+        </li>
+        <li class="decision-item" data-id="preveli-sfakia">
+          <input type="checkbox" id="cb-preveli-sfakia">
+          <div class="dec-body">
+            <div class="dec-title">Preveli · report J7 fin aprem ou J9</div>
+            <div class="dec-meta">J8 matin = kayak Ilingas 10h prioritaire (départ Triopetra ~8h).</div>
+          </div>
+        </li>
+        <li class="decision-item" data-id="triopetra-aradena">
+          <input type="checkbox" id="cb-triopetra-aradena">
+          <div class="dec-body">
+            <div class="dec-title">Triopetra ou Agios Pavlos + Aradena, 2/07</div>
+            <div class="dec-meta">Plage sauvage (Triopetra = 3 rochers, Agios Pavlos = dune + chapelle). Canyon Aradena avec pont suspendu l'après-midi.</div>
+            <div class="dec-question">Triopetra ou Agios Pavlos plage ?</div>
+          </div>
+        </li>
+        <li class="decision-item" data-id="georgioupoli">
+          <input type="checkbox" id="cb-georgioupoli">
+          <div class="dec-body">
+            <div class="dec-title">Georgioupoli · chapelle Agios Nikolaos, 3/07 matin</div>
+            <div class="dec-meta">Village balnéaire près de Réthymno. Chapelle blanche au bout d'une jetée de pierres dans la mer. Arrêt sur la route Base Sud → Arcus. Reco famille. Accès libre.</div>
+          </div>
+        </li>
+        <li class="decision-item" data-id="apithano">
+          <input type="checkbox" id="cb-apithano">
+          <div class="dec-body">
+            <div class="dec-title">Apithano miel 4/07 matin · ou Margarites poterie</div>
+            <div class="dec-meta">Apithano : mail 18/06 · 8h30–9h · max 10h. Alternative Margarites si besoin.</div>
+          </div>
+        </li>
+      </ul>
+
+      <h3>Anniversaire Arminé</h3>
+      <ul class="decision-list" data-group="anniversaire">
+        <li class="decision-item checked" data-id="anniv-rethymno">
+          <input type="checkbox" id="cb-anniv-rethymno" checked>
+          <div class="dec-body">
+            <div class="dec-title">Validé : J10 soir Réthymno (3/07) · Fortezza + Avli ~21h</div>
+            <div class="dec-meta">Anniversaire Arminé · Stagakis 16h · réserver Avli maintenant · fallback Prima Plora.</div>
+          </div>
+        </li>
+        <li class="decision-item" data-id="anniv-canee" style="opacity:.55">
+          <input type="checkbox" id="cb-anniv-canee">
+          <div class="dec-body">
+            <div class="dec-title">Alternative : J4 soir Canée (27/06)</div>
+            <div class="dec-meta">Vieux port vénitien, ruelles illuminées. Alana ou To Magemeno Avgó. Pas de sunset face mer, mais ambiance la plus romantique de l'ouest.</div>
+          </div>
+        </li>
+        <li class="decision-item" data-id="anniv-loutro">
+          <input type="checkbox" id="cb-anniv-loutro">
+          <div class="dec-body">
+            <div class="dec-title">Alternative : J8 soir Loutro (1/07)</div>
+            <div class="dec-meta">Village sans route, arrivée en kayak. Dîner au bord de l'eau, sunset mer Libyenne. Restaurant simple mais expérience unique.</div>
+          </div>
+        </li>
+      </ul>
+      <button class="btn-reset" id="reset-decisions">Réinitialiser toutes les coches</button>
+    </div>
+
+    <!-- ANNIVERSAIRE -->
+    <div class="birthday section-full" id="anniversaire">
+      <h2>Anniversaire Arminé · validé J10</h2>
+      <p class="intro">Son anniversaire est avant le 19 juin. Fêté en voyage le <strong>3 juillet</strong> : Fortezza sunset + dîner <strong>Avli ~21h</strong>. <strong>Journée dense assumée</strong> : Georgioupoli court, repos Arcus, Stagakis 16h conservé. Action : <a href="ACTION_RESERVER_AVLI_J10_2026.md">réserver Avli</a>.</p>
+      <ul class="options-grid">
+        <li class="option-card birthday-opt reco">
+          <span class="reco-badge">Validé</span>
+          <strong>J10 · 3 juillet soir · Réthymno</strong>
+          <div class="detail">
+            <b>16h</b> Stagakis atelier lyre (gratuit, confirmé) : luthier 3 générations, fabrication lyra crétoise, tradition et aigle, photos/vidéos OK, ~1h<br>
+            <b>~19h</b> Fortezza : coucher de soleil sur la mer depuis la citadelle vénitienne<br>
+            <b>~21h</b> Dîner <b>Avli</b> : cour intérieure dans une demeure du XVIe, cuisine crétoise raffinée. Parmi les 2-3 meilleures tables romantiques de toute la Crète.<br>
+            <b>Pourquoi ce soir :</b> seul créneau qui combine sunset iconique + restaurant haut de gamme + activité culturelle dans la même soirée.
+          </div>
+        </li>
+        <li class="option-card birthday-opt">
+          <strong>J4 · 27 juin soir · Canée</strong>
+          <div class="detail">
+            Journée Theriso + Aptera + vieux port. Dîner dans les ruelles vénitiennes : <b>Alana</b> (terrasse cachée) ou <b>To Magemeno Avgó</b> (cuisine crétoise moderne). Port illuminé, phare, mosquée.<br>
+            <b>Limite :</b> pas de sunset face à la mer (ville orientée est). Ambiance ville > nature.
+          </div>
+        </li>
+        <li class="option-card birthday-opt">
+          <strong>J8 · 1 juillet soir · Loutro</strong>
+          <div class="detail">
+            Kayak Sfakia → Loutro (80€, accordé). Village blanc accessible uniquement par bateau. Tables au bord de l'eau, sunset mer Libyenne, zéro voiture.<br>
+            <b>Limite :</b> restaurants simples (poisson grillé), pas de gastronomie. L'expérience prime sur la table.
+          </div>
+        </li>
+        <li class="option-card birthday-opt">
+          <strong>J5 · 28 juin · Falassarna sunset + dîner Milia</strong>
+          <div class="detail">
+            Coucher de soleil sur la plage la plus spectaculaire de l'ouest. Retour Milia pour dîner à l'hôtel (cuisine locale, terrasse montagne).<br>
+            <b>Limite :</b> pas de grand restaurant gastronomique à proximité de Falassarna.
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- LOGEMENTS -->
+    <div class="card section-full" id="logements">
+      <h2>Toutes les options logement</h2>
+      <p class="lead">Plan A actif. Tella et The Grove descopés (silence). Chaque bloc = minimum 2 nuits.</p>
+      <h3>Bloc Ouest (25→29/06, 4 nuits)</h3>
+      <ul class="options-grid">
+        <li class="option-card reco">
+          <span class="reco-badge">Confirmé</span>
+          <strong>Milia Mountain Retreat, Large room</strong>
+          <div class="detail">25→29/06 · 4 nuits · PDJ · ref HZR57T5PNQS8. IBAN reçu 14/06. Base idéale pour Balos, Elafonisi, Canée.</div>
+          <div class="price">508 € · virement à faire</div>
+        </li>
+        <li class="option-card">
+          <strong>Option 3n Milia + 1n Casa Leone (Canée)</strong>
+          <div class="detail">Palais 1650, vieille ville vénitienne. Pour le souhait "une nuit en ville". Mail envoyé 4/06. ~200€+/n.</div>
+          <div class="price">~700 € total estimé</div>
+        </li>
+        <li class="option-card">
+          <strong>Elia Hotel &amp; Spa (Kolymvari)</strong>
+          <div class="detail">Filet romantique si Milia KO. Spa, côte nord-ouest. Mail envoyé 4/06. Note 9,2+.</div>
+          <div class="price">~100-150 €/n</div>
+        </li>
+        <li class="option-card">
+          <strong>Kaliviani</strong>
+          <div class="detail">Dernier recours Ouest. Note 9,7 Booking. 4 nuits minimum.</div>
+          <div class="price">~130-150 $/n</div>
+        </li>
+      </ul>
+      <h3>Bloc Sud (29/06→03/07, 4 nuits cible) · <span style="color:var(--pending)">Modif Airbnb en attente</span></h3>
+      <ul class="options-grid">
+        <li class="option-card reco">
+          <span class="reco-badge">Airbnb</span>
+          <strong>Triopetra Notos (Ioannis)</strong>
+          <div class="detail">Modif demandée 29/06→03/07 · ~421 € · early check-in + parking OK · message envoyé · plan B : nuit Réthymnon 29/06 + 3 nuits 30→03.</div>
+          <div class="price">Attente Ioannis</div>
+        </li>
+        <li class="option-card" style="opacity:.6">
+          <strong>Varkotopi · White River · Kapsaliana · écartés</strong>
+          <div class="detail">Varkotopi décliné 15/06 · White River zone incompatible · Kapsaliana budget.</div>
+        </li>
+      </ul>
+      <h3>Déjà confirmés</h3>
+      <ul class="options-grid">
+        <li class="option-card">
+          <strong>Galaxy Iraklio (24→25/06)</strong>
+          <div class="detail">Chambre sup. vue ville. Arrivée vol 19h.</div>
+          <div class="price">141 € · confirmé</div>
+        </li>
+        <li class="option-card reco">
+          <span class="reco-badge">Confirmé</span>
+          <strong>Milia Large (25→29/06)</strong>
+          <div class="detail">4 nuits · PDJ · ref HZR57T5PNQS8 · virement <strong>22/06</strong>.</div>
+          <div class="price">508 € · à virer lundi</div>
+        </li>
+        <li class="option-card">
+          <strong>Arcus Suites Réthymno (3→5/07)</strong>
+          <div class="detail">2 nuits hosted, partenariat #2372. Checkout 5/07 9h.</div>
+          <div class="price">Gratuit · confirmé</div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- ACTIVITÉS -->
+    <div class="card section-full" id="activites">
+      <h2>Toutes les activités et expériences</h2>
+      <div class="two-col">
+        <div>
+          <h3>Confirmées / bookées</h3>
+          <ul class="rank-list">
+            <li><span class="rank-num">✓</span><div class="rank-body"><strong>Vamos atelier cuisine</strong><span>26/06 16h · 170 € cash · confirmé</span></div></li>
+            <li><span class="rank-num">✓</span><div class="rank-body"><strong>Lyrarakis picnic</strong><span>4/07 11h30 · presse gratuit</span></div></li>
+            <li><span class="rank-num">✓</span><div class="rank-body"><strong>Stagakis atelier lyre</strong><span>3/07 ~16h · gratuit</span></div></li>
+            <li><span class="rank-num">✓</span><div class="rank-body"><strong>Apithano Honey Museum</strong><span>4/07 8h30–9h · mail 18/06</span></div></li>
+          </ul>
+        </div>
+        <div>
+          <h3>En attente confirmation</h3>
+          <ul class="rank-list">
+            <li><span class="rank-num">⏳</span><div class="rank-body"><strong>Manousakis 27/06 14h</strong><span>Booké site · relance Alexandra P0 · tasting gratuit non confirmé écrit</span></div></li>
+            <li><span class="rank-num">⏳</span><div class="rank-body"><strong>Kayak Ilingas 1/07 10h</strong><span>Form + mail Stelios 18/06 · 80 € cash · attente Enjoy-Crete</span></div></li>
+            <li><span class="rank-num">⏳</span><div class="rank-body"><strong>DanEri catamaran 28/06 17h</strong><span>Mail booking 18/06 · deadline 24/06 · plan B Falassarna</span></div></li>
+            <li><span class="rank-num">⏳</span><div class="rank-body"><strong>Triopetra Notos modif Airbnb</strong><span>29/06→03/07 · attente Ioannis</span></div></li>
+            <li><span class="rank-num">?</span><div class="rank-body"><strong>Peskesi dîner J11</strong><span>Option P2 · 1 tel · sinon dîner Réthymnon</span></div></li>
+          </ul>
+        </div>
+      </div>
+      <h3>Plages Ouest (depuis Milia)</h3>
+      <ul class="options-grid">
+        <li class="option-card reco">
+          <span class="reco-badge">Priorité Arminé</span>
+          <strong>Elafonisi · J5 28/06 matin</strong>
+          <div class="detail">Sable rose, lagon. Départ 7h30, ~1h15 depuis Milia. Enchaîner Falassarna sunset le soir (35 min). Accès libre.</div>
+        </li>
+        <li class="option-card">
+          <strong>Balos · J3 26/06</strong>
+          <div class="detail">Lagune iconique. Départ 6h30. Non compatible Elafonisi même jour.</div>
+        </li>
+        <li class="option-card reco">
+          <span class="reco-badge">Rêve Florian</span>
+          <strong>Catamaran Elafonisi · J5 28/06 soir</strong>
+          <div class="detail">DanEri depuis Paleochora 17h, golden hour en mer. Dispo confirmée · 85 €/pers · booker daneriyachts.com (170 € pour 2). Plan B : Falassarna sunset.</div>
+        </li>
+        <li class="option-card">
+          <strong>Falassarna · J5 28/06 soir (plan B)</strong>
+          <div class="detail">Sunset après Elafonisi si catamaran indispo. ~35 min de route.</div>
+        </li>
+      </ul>
+      <h3>Spots libres recommandés</h3>
+      <ul class="options-grid">
+        <li class="option-card reco">
+          <span class="reco-badge">Reco famille</span>
+          <strong>Georgioupoli · chapelle Agios Nikolaos (J10 matin)</strong>
+          <div class="detail">Arrêt route Triopetra → Arcus le 3/07. Chapelle sur jetée · accès libre · <strong>30 min max</strong> (pas long déjeuner).</div>
+        </li>
+        <li class="option-card">
+          <strong>Margarites poterie (alt. Apithano)</strong>
+          <div class="detail">4/07 matin si chaleur ou si Apithano trop tôt. Village céramistes, accès libre.</div>
+        </li>
+      </ul>
+      <h3>Déclinés / descopés</h3>
+      <ul class="avoid-list">
+        <li>Varkotopi · Cretan Gea · White River (mails 15/06)</li>
+        <li>Klotho · Lefkoritis · Dalabelos · Douloufakis</li>
+        <li>Dounias (Vamos retenu)</li>
+      </ul>
+      <h3>À éviter (11 jours)</h3>
+      <ul class="avoid-list">
+        <li>Samaria en juin (jusqu'à ~2000 randonneurs/jour)</li>
+        <li>Knossos en plein midi été (foule + chaleur)</li>
+        <li>Croisière bateau Balos (masse touristique)</li>
+        <li>Moni Toplou + Vai + Zakros (est de l'île, autre voyage)</li>
+        <li>Stagakis le 4/07 (jour déjà chargé Lyrarakis + Peskesi)</li>
+        <li>Balos (J3) + Elafonisi (J5) + Falassarna (J5 soir) sur 3 jours séparés d'affilée : OK si Elafonisi et Falassarna le même jour</li>
+      </ul>
+    </div>
+
+    <div class="grid">
+      <div>
+
+        <div class="card" id="trajets">
+          <h2>Temps de trajet clés</h2>
+          <p class="trajet-note">Temps voiture indicatifs, hors pauses photo et déjeuner.</p>
+          <h3>Transferts entre bases</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>De → Vers</th><th>Temps</th><th>Note</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Galaxy HER → Milia</td><td>~2h</td><td>J2 matin, via E75</td></tr>
+                <tr><td>Milia → Réthymnon</td><td>~1h45–2h</td><td>J6, pause déjeuner</td></tr>
+                <tr><td>Réthymnon → Triopetra Notos</td><td>~1h15</td><td>J6 aprem</td></tr>
+                <tr><td>Triopetra → Georgioupoli → Arcus</td><td>~45 min + ~15 min</td><td>J10 matin</td></tr>
+                <tr><td>Arcus → aéroport HER</td><td>~1h15</td><td>J12, drop-off Gomega ~10h</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>Excursions depuis la base du bloc</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Base</th><th>Lieux clés</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Milia</strong> (J2–J5)</td><td>Balos ~1h · Vamos ~45 min · Canée ~45 min–1h · Theriso ~45 min · Aptera ~15 min (depuis Canée) · Manousakis ~1h · Elafonisi ~1h15 · Paleochora ~35 min · Falassarna ~35 min (depuis Elafonisi)</td></tr>
+                <tr><td><strong>Triopetra Notos</strong> (J6–J9)</td><td>Imbros ~45 min · Frangokastello ~25 min · Preveli ~25 min · Ilingas ~50 min · Aradena ~30 min · plage sur place</td></tr>
+                <tr><td><strong>Arcus</strong> (J10–J11)</td><td>Georgioupoli ~20 min · Stagakis (centre) ~10 min · Margarites / Apithano ~25–30 min · Lyrarakis (Alagni) ~45 min · Peskesi HER ~1h15</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" id="programme">
+          <h2>Programme jour par jour</h2>
+          <div class="alert-warning">
+            <strong>J10 (3/07) · journée dense assumée :</strong> checkout Triopetra ~10h · Georgioupoli <strong>30 min max</strong> · repos Arcus 13h–15h30 · Stagakis 16h · Fortezza ~18h · Avli ~21h (booké à l'avance).
+          </div>
+          <div class="alert-warning">
+            <strong>J5 (28/06) · décision 24/06 :</strong> DanEri confirmé ou bascule officielle <strong>Falassarna</strong> (moins de contrainte horaire).
+          </div>
+          <div class="alert-warning">
+            <strong>Triopetra :</strong> modif Airbnb <strong>29/06→03/07</strong> en attente Ioannis. Plan B : nuit Réthymnon 29/06 + check-in 30/06.
+          </div>
+          <div class="table-wrap">
+            <table class="table-wide">
+              <thead>
+                <tr>
+                  <th>Jour</th><th>Date</th><th>Où on dort</th><th>Matin</th><th>Après-midi</th><th>Soir</th><th>Trajets clés</th><th>Statut</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="row-ok">
+                  <td class="j">1</td><td>24/06</td><td>Galaxy HER</td>
+                  <td>Vol 19h, récup voiture Gomega (~15 min aéroport)</td>
+                  <td>Bougatsa, repos</td><td>—</td>
+                  <td class="trajet-col">—</td>
+                  <td><span class="tag tag-ok">Confirmé</span></td>
+                </tr>
+                <tr class="row-ok">
+                  <td class="j">2</td><td>25/06</td><td>Milia Large (montagne Ouest)</td>
+                  <td>Checkout Galaxy ~10h, route HER → Milia ~2h</td>
+                  <td>Arrivée Milia, repérage, shoot extérieur</td>
+                  <td>Dîner sur place, nuit étoilée</td>
+                  <td class="trajet-col">HER → Milia ~2h</td>
+                  <td><span class="tag tag-ok">Confirmé 508€</span></td>
+                </tr>
+                <tr class="row-ok">
+                  <td class="j">3</td><td>26/06</td><td>Milia</td>
+                  <td><strong>Balos</strong> départ 6h30</td>
+                  <td>Retour Milia ~13h, repos</td>
+                  <td><strong>Vamos</strong> 16h + <strong>Polirinia</strong> sunset</td>
+                  <td class="trajet-col">A/R Balos ~2h30 · Milia ↔ Vamos ~1h30 A/R</td>
+                  <td><span class="tag tag-ok">Vamos OK · 170 € cash</span></td>
+                </tr>
+                <tr class="row-wait">
+                  <td class="j">4</td><td>27/06</td><td>Milia</td>
+                  <td><strong>Theriso</strong> 7h30–10h · <strong>Aptera</strong> 10h–10h45</td>
+                  <td>Route · <strong>Manousakis</strong> <strong>14h</strong></td>
+                  <td>Canée court 16h30–18h · Milia soir</td>
+                  <td class="trajet-col">~2h45 cumulée</td>
+                  <td><span class="tag tag-wait">Booké · relance Alexandra</span></td>
+                </tr>
+                <tr class="row-wait">
+                  <td class="j">5</td><td>28/06</td><td>Milia</td>
+                  <td><strong>Elafonisi</strong> 7h30 (~1h15)</td>
+                  <td>Déjeuner plage</td>
+                  <td><strong>DanEri</strong> 17h (170 €) ou <strong>Falassarna</strong> · deadline 24/06</td>
+                  <td class="trajet-col">Milia ↔ Elafonisi ~2h30 A/R</td>
+                  <td><span class="tag tag-wait">DanEri attente · ne pas payer 200 €</span></td>
+                </tr>
+                <tr class="row-wait">
+                  <td class="j">6</td><td>29/06</td><td><strong>Triopetra Notos</strong></td>
+                  <td>Checkout Milia ~10h</td>
+                  <td><strong>Réthymnon</strong> déjeuner</td>
+                  <td>Route Sud · check-in Triopetra aprem (si modif OK)</td>
+                  <td class="trajet-col">Milia → Réthymnon ~1h45 · Réthymnon → Triopetra ~1h15</td>
+                  <td><span class="tag tag-wait">Modif Airbnb en attente</span></td>
+                </tr>
+                <tr class="row-wait">
+                  <td class="j">7</td><td>30/06</td><td>Triopetra Notos</td>
+                  <td><strong>Imbros gorge</strong> tôt</td>
+                  <td><strong>Frangokastello</strong> · Preveli option fin aprem</td>
+                  <td>Repos base</td>
+                  <td class="trajet-col">~2h30 A/R Imbros + Frangokastello</td>
+                  <td><span class="tag tag-wait">Si modif OK</span></td>
+                </tr>
+                <tr class="row-wait">
+                  <td class="j">8</td><td>1/07</td><td>Triopetra Notos</td>
+                  <td>Départ ~8h · <strong>Ilingas kayak 10h</strong></td>
+                  <td><strong>Loutro</strong> déjeuner</td>
+                  <td>Retour base</td>
+                  <td class="trajet-col">Triopetra → Ilingas ~50–60 min</td>
+                  <td><span class="tag tag-wait">Kayak soumis · attente Stelios</span></td>
+                </tr>
+                <tr class="row-wait">
+                  <td class="j">9</td><td>2/07</td><td>Triopetra Notos</td>
+                  <td><strong>Triopetra</strong> plage</td>
+                  <td><strong>Aradena</strong> canyon</td>
+                  <td>Dernier soir Sud</td>
+                  <td class="trajet-col">Boucle locale ~1h</td>
+                  <td><span class="tag tag-wait">Base selon modif</span></td>
+                </tr>
+                <tr class="row-pending">
+                  <td class="j">10</td><td>3/07</td><td>Arcus Réthymno</td>
+                  <td>Checkout Triopetra ~10h · <strong>Georgioupoli</strong> <strong>30 min max</strong></td>
+                  <td>Check-in Arcus · <strong>repos 13h–15h30</strong></td>
+                  <td><strong>Stagakis</strong> 16h · <strong>Fortezza</strong> · <strong>Avli ~21h</strong> anniversaire</td>
+                  <td class="trajet-col">Triopetra → Georgioupoli ~45 min · Georgioupoli → Arcus ~15 min</td>
+                  <td><span class="tag tag-wait">Dense assumé · <a href="ACTION_RESERVER_AVLI_J10_2026.md">Avli</a></span></td>
+                </tr>
+                <tr class="row-ok">
+                  <td class="j">11</td><td>4/07</td><td>Arcus</td>
+                  <td><strong>Apithano</strong> 8h30–9h</td>
+                  <td><strong>Lyrarakis</strong> 11h30</td>
+                  <td>Soir libre · Peskesi option P2</td>
+                  <td class="trajet-col">Arcus ↔ Lyrarakis ~1h30 A/R</td>
+                  <td><span class="tag tag-ok">Lyrarakis · Apithano mail 18/06</span></td>
+                </tr>
+                <tr class="row-ok">
+                  <td class="j">12</td><td>5/07</td><td>Vol</td>
+                  <td>Checkout Arcus 9h · Gomega drop-off ~10h</td>
+                  <td>Vol HER 13h45</td><td>—</td>
+                  <td class="trajet-col">Arcus → HER ~1h15</td>
+                  <td><span class="tag tag-ok">Confirmé</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- SUNSETS -->
+        <div class="card" id="sunsets">
+          <h2>Classement couchers de soleil</h2>
+          <ol class="rank-list">
+            <li><span class="rank-num">1</span><div class="rank-body"><strong>Fortezza, Réthymno (J10)</strong><span>Citadelle vénitienne, vue 360° mer + ville. Golden hour ~19h30 en juillet. Gratuit. Combinable avec Avli.</span></div></li>
+            <li><span class="rank-num">2</span><div class="rank-body"><strong>Catamaran Elafonisi (J5 soir)</strong><span>DanEri depuis Paleochora 17h, dispo confirmée · 170 € pour 2 · à booker en ligne</span></div></li>
+            <li><span class="rank-num">3</span><div class="rank-body"><strong>Falassarna (J5 soir, plan B)</strong><span>Après Elafonisi, ~35 min de route. Si catamaran indispo.</span></div></li>
+            <li><span class="rank-num">—</span><div class="rank-body"><strong>Elafonisi (J5 matin)</strong><span>Priorité Arminé : lagon et sable rose. Lumière matinale idéale, pas un sunset mais le hero plage du voyage.</span></div></li>
+            <li><span class="rank-num">4</span><div class="rank-body"><strong>Polirinia (J3)</strong><span>Ruines antiques sur colline, 20 min depuis Milia. Après Balos. Gratuit.</span></div></li>
+            <li><span class="rank-num">5</span><div class="rank-body"><strong>Loutro (J8)</strong><span>Depuis la terrasse du village, mer Libyenne. Après kayak. Ambiance village > panorama.</span></div></li>
+            <li><span class="rank-num">6</span><div class="rank-body"><strong>Frangokastello (J7)</strong><span>Château + plage sable blanc, lumière matinale OR fin d'après-midi. Accès libre.</span></div></li>
+            <li><span class="rank-num">7</span><div class="rank-body"><strong>Canée vieux port (J4)</strong><span>Port illuminé le soir, pas de sunset face mer mais ambiance vénitienne unique.</span></div></li>
+          </ol>
+        </div>
+
+        <!-- RESTAURANTS -->
+        <div class="card" id="restaurants">
+          <h2>Classement restaurants romantiques</h2>
+          <ol class="rank-list">
+            <li><span class="rank-num">1</span><div class="rank-body"><strong>Avli, Réthymno</strong><span>J10 anniversaire ~21h · réserver maintenant · Fortezza ~19h avant</span></div></li>
+            <li><span class="rank-num">2</span><div class="rank-body"><strong>Prima Plora / Raki Ba Raki</strong><span>Fallback anniversaire J10 · port Réthymnon</span></div></li>
+            <li><span class="rank-num">3</span><div class="rank-body"><strong>Alana, Canée</strong><span>J4 soir non anniversaire · belle soirée ville</span></div></li>
+            <li><span class="rank-num">4</span><div class="rank-body"><strong>Loutro tavernes</strong><span>J8 · simple · cadre unique après kayak</span></div></li>
+            <li><span class="rank-num">5</span><div class="rank-body"><strong>Milia restaurant</strong><span>Chaque soir montagne · nuits 2 à 5</span></div></li>
+          </ol>
+        </div>
+
+        <div class="card" id="carte">
+          <h2>Carte interactive</h2>
+          <div class="map-controls">
+            <label><input type="checkbox" id="filter-hotels" checked> Hôtels (bases)</label>
+            <label><input type="checkbox" id="filter-activities" checked> Activités confirmées</label>
+            <label><input type="checkbox" id="filter-spots" checked> Spots libres</label>
+            <label><input type="checkbox" id="filter-pending" checked> En attente / à booker</label>
+            <label><input type="checkbox" id="filter-route" checked> Route principale</label>
+          </div>
+          <div id="map"></div>
+          <div class="legend">
+            <span><i class="dot" style="background:#e98a15"></i> Bases hôtel</span>
+            <span><i class="dot" style="background:#2a9d8f"></i> Activités confirmées</span>
+            <span><i class="dot" style="background:#4a90d9"></i> Spots libres</span>
+            <span><i class="dot" style="background:#e07a7a"></i> À booker / en attente</span>
+            <span style="margin-left:.5rem"><i class="dot" style="background:#e98a15;border:1px dashed #fff"></i> Route principale</span>
+            <span><i class="dot" style="background:#2a9d8f;opacity:.6"></i> Excursion J11 (Lyrarakis)</span>
+          </div>
+        </div>
+
+        <div class="romantic" id="moments">
+          <h2>Moments couple</h2>
+          <p class="intro">Les instants qu'on a choisis ensemble, hors des checklists logistiques.</p>
+          <ul class="moments">
+            <li><span class="heart">♥</span><div><strong>Nuit étoilée à Milia</strong><span>Montagne, silence, ciel dégagé (nuits 2 à 5)</span></div></li>
+            <li><span class="heart">♥</span><div><strong>Elafonisi, sable rose</strong><span>Priorité Arminé · départ 7h30 depuis Milia · lagon turquoise (J5 matin)</span></div></li>
+            <li><span class="heart">♥</span><div><strong>Balos avant l'aube</strong><span>Départ 6h30, lagune sans foule (J3)</span></div></li>
+            <li><span class="heart">♥</span><div><strong>Georgioupoli, chapelle sur la mer</strong><span>Jetée de pierres · arrêt <strong>30 min max</strong> route Triopetra → Arcus (J10 matin)</span></div></li>
+            <li><span class="heart">♥</span><div><strong>Catamaran sunset Elafonisi</strong><span>DanEri depuis Paleochora, golden hour en mer (J5 soir, dispo confirmée)</span></div></li>
+            <li><span class="heart">♥</span><div><strong>Pique-nique vignoble Lyrarakis</strong><span>Vins crétois indigènes, déjeuner sur l'herbe (J11, gratuit)</span></div></li>
+            <li><span class="heart">♥</span><div><strong>Balade Canée, vieux port vénitien</strong><span>Ruelles, phare, ambiance méditerranéenne (J4)</span></div></li>
+            <li><span class="heart">♥</span><div><strong>Dîner au bord de l'eau à Loutro</strong><span>Kayak Sfakia → village sans voiture (J8)</span></div></li>
+            <li><span class="heart">♥</span><div><strong>Atelier lyre Stagakis</strong><span>Luthier 3 générations, tradition crétoise (J10 ~16h)</span></div></li>
+            <li><span class="heart">♥</span><div><strong>Soirées libres, port de Réthymnon</strong><span>Fortezza, tavernes, promenade en bord de mer (J10-11)</span></div></li>
+            <li><span class="heart">♥</span><div><strong>Anniversaire Arminé</strong><span>J10 · Fortezza sunset + Avli ~21h (validé · réserver Avli)</span></div></li>
+          </ul>
+        </div>
+
+      </div>
+
+      <div>
+        <div class="card panel-dark">
+          <h2>Ce qui est validé</h2>
+          <ul>
+            <li>Vol aller-retour (TO3508 / TO3503)</li>
+            <li>Voiture Gomega (321 €, Peugeot 2008)</li>
+            <li>Galaxy HER (141 €, nuit 1)</li>
+            <li>Milia Large (508 €, 25→29/06, virement 22/06)</li>
+            <li>Triopetra Notos Airbnb (modif 29→03 en attente, ~421 €)</li>
+            <li>Arcus Réthymno (2 nuits hosted, #2372)</li>
+            <li>Vamos 26/06 16h (170 € cash)</li>
+            <li>Lyrarakis picnic 4/07 11h30</li>
+            <li>Stagakis atelier lyre 3/07 ~16h</li>
+            <li>Apithano 4/07 8h30–9h (mail 18/06)</li>
+            <li><strong>Anniversaire J10</strong> Fortezza + Avli</li>
+            <li><strong>Elafonisi</strong> J5 28/06 matin</li>
+            <li><strong>Georgioupoli</strong> J10 3/07 matin</li>
+          </ul>
+        </div>
+        <div class="card panel-todo">
+          <h2>Actions P0 (avant 24/06)</h2>
+          <ul>
+            <li><strong>Virement Milia 508 €</strong> lundi 22/06 + payment sent</li>
+            <li><strong>Modif Triopetra</strong> : attente Ioannis (message envoyé)</li>
+            <li><strong>Relance Manousakis</strong> Alexandra (27/06 14h booké)</li>
+            <li><strong>Réserver Avli</strong> J10 ~21h · <a href="ACTION_RESERVER_AVLI_J10_2026.md">fiche action</a></li>
+            <li><strong>DanEri</strong> : trancher ou Falassarna avant <strong>24/06</strong></li>
+            <li><strong>Kayak</strong> : attente confirmation Stelios</li>
+            <li><strong>Cash</strong> : 170 + 80 + (170 DanEri) · max 420 €</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h2>Budget snapshot</h2>
+          <p style="font-size:.78rem;margin:0;color:var(--muted);line-height:1.6">
+            Galaxy 141 · Milia 508 · Triopetra ~421 · Gomega 321 · Arcus 0<br>
+            <strong>~1 391 €</strong> logements + voiture (4n Sud)<br>
+            Cash activités : <strong>250–420 €</strong>
+          </p>
+        </div>
+        <div class="card">
+          <h2>Échéances éditoriales</h2>
+          <p style="font-size:.78rem;margin:0;color:var(--muted);line-height:1.6">
+            Manousakis 27/06 · Stagakis 3/07 : Reels + stories <strong>10 j</strong><br>
+            Lyrarakis 4/07 : section + stories <strong>30 j</strong><br>
+            Enjoy-Crete 1/07 : Reels + newsletter <strong>30 j</strong>
+          </p>
+        </div>
+        <div class="card">
+          <h2>Ordre de booking</h2>
+          <ol style="margin:0;padding-left:1.2rem;font-size:.78rem;line-height:1.7;color:var(--muted)">
+            <li><strong>Milia virement 22/06</strong></li>
+            <li><strong>Triopetra modif</strong> (attente Ioannis)</li>
+            <li><strong>Avli J10</strong> anniversaire</li>
+            <li><strong>DanEri ou Falassarna</strong> (24/06)</li>
+            <li>Manousakis relance · Kayak confirmation</li>
+          </ol>
+        </div>
+        <div class="card">
+          <h2>Vol</h2>
+          <p style="font-size:.78rem;margin:0;color:var(--muted);line-height:1.6">
+            <strong>Aller :</strong> 24/06 TO3508 ORY 14h30 → HER 19h<br>
+            <strong>Retour :</strong> 5/07 TO3503 HER 13h45 → ORY 16h30<br>
+            <strong>Règle 5/07 :</strong> checkout 9h, vol 13h45, aucune excursion
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <p class="footer-note">Galaxy 1n · Milia 4n · Triopetra Notos 4n (modif en attente) · Arcus 2n · J10 dense assumé · MAJ 19 juin 2026</p>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+  (function () {
+    var STORAGE_KEY = 'crete2026_decisions';
+
+    function loadDecisions() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch (e) { return {}; }
+    }
+    function saveDecisions(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+    function updateProgress() {
+      var items = document.querySelectorAll('.decision-item input[type=checkbox]');
+      var checked = 0;
+      items.forEach(function (cb) { if (cb.checked) checked++; });
+      var pct = items.length ? Math.round((checked / items.length) * 100) : 0;
+      document.getElementById('progress-text').textContent = checked + ' / ' + items.length + ' décisions cochées';
+      document.getElementById('progress-fill').style.width = pct + '%';
+    }
+    function initDecisions() {
+      var saved = loadDecisions();
+      document.querySelectorAll('.decision-item').forEach(function (item) {
+        var id = item.dataset.id;
+        var cb = item.querySelector('input[type=checkbox]');
+        if (saved[id]) { cb.checked = true; item.classList.add('checked'); }
+        cb.addEventListener('change', function () {
+          var data = loadDecisions();
+          data[id] = cb.checked;
+          saveDecisions(data);
+          item.classList.toggle('checked', cb.checked);
+          updateProgress();
+        });
+      });
+      updateProgress();
+      document.getElementById('reset-decisions').addEventListener('click', function () {
+        if (!confirm('Réinitialiser toutes les coches ?')) return;
+        localStorage.removeItem(STORAGE_KEY);
+        document.querySelectorAll('.decision-item').forEach(function (item) {
+          item.querySelector('input').checked = false;
+          item.classList.remove('checked');
+        });
+        updateProgress();
+      });
+    }
+    initDecisions();
+
+    var COLORS = { hotel: '#e98a15', activity: '#2a9d8f', spot: '#4a90d9', pending: '#e07a7a' };
+    var waypoints = [
+      { name: 'Galaxy HER', lat: 35.3387, lon: 25.1442, type: 'hotel', day: 'J1', desc: 'Nuit 1 · confirmé · 141€', status: 'confirmé', driveFrom: 'Aéroport HER : ~15 min' },
+      { name: 'Milia', lat: 35.2922, lon: 23.6314, type: 'hotel', day: 'J2-J5', desc: 'Nuits 2 à 5 · Large 508€ · montagne Ouest', status: 'confirmé', driveFrom: 'HER : ~2h · Réthymnon : ~1h45' },
+      { name: 'Triopetra Notos', lat: 35.1300, lon: 24.7050, type: 'hotel', day: 'J6-J9', desc: '29/06→03/07 modif en attente · ~421 € · Ioannis', status: 'attente modif', driveFrom: 'Réthymnon : ~1h15 · Georgioupoli : ~45 min' },
+      { name: 'Georgioupoli', lat: 35.3628, lon: 24.1764, type: 'spot', day: 'J10', desc: 'Chapelle Agios Nikolaos · arrêt 30 min max', status: 'reco', driveFrom: 'Triopetra : ~45 min · Arcus : ~15 min' },
+      { name: 'Arcus', lat: 35.3685, lon: 24.4743, type: 'hotel', day: 'J10-J11', desc: 'Nuits 10-11 · #2372 hosted · Réthymno', status: 'confirmé', driveFrom: 'Georgioupoli : ~15 min · HER : ~1h15' },
+      { name: 'Balos', lat: 35.5833, lon: 23.5833, type: 'spot', day: 'J3', desc: 'Lagune · départ 6h30 depuis Milia', status: 'libre', driveFrom: 'Milia : ~1h' },
+      { name: 'Polirinia', lat: 35.4972, lon: 23.6100, type: 'spot', day: 'J3', desc: 'Sunset ruines antiques', status: 'libre', driveFrom: 'Milia : ~20 min' },
+      { name: 'Vamos', lat: 35.4170, lon: 24.2000, type: 'activity', day: 'J3', desc: 'Atelier cuisine 26/06 16h · 170€', status: 'accordé', driveFrom: 'Milia : ~45 min' },
+      { name: 'Theriso', lat: 35.4750, lon: 24.0500, type: 'spot', day: 'J4', desc: 'Gorge verdoyante', status: 'libre', driveFrom: 'Milia : ~45 min (via Canée)' },
+      { name: 'Aptera', lat: 35.4944, lon: 24.0680, type: 'spot', day: 'J4', desc: 'Ruines romaines', status: 'libre', driveFrom: 'Canée : ~15 min' },
+      { name: 'Canée', lat: 35.5138, lon: 24.0180, type: 'spot', day: 'J4', desc: 'Vieux port vénitien', status: 'libre', driveFrom: 'Milia : ~45 min–1h' },
+      { name: 'Manousakis', lat: 35.3620, lon: 24.0150, type: 'activity', day: 'J4', desc: '5 vins gratuits · 27/06 PM', status: 'accordé', driveFrom: 'Milia : ~1h' },
+      { name: 'Elafonisi', lat: 35.2714, lon: 23.5466, type: 'spot', day: 'J5', desc: 'Sable rose · départ 7h30 · priorité Arminé', status: 'priorité', driveFrom: 'Milia : ~1h15' },
+      { name: 'Paleochora', lat: 35.2317, lon: 23.6819, type: 'activity', day: 'J5', desc: 'Catamaran DanEri 17h · 170€ · dispo confirmée', status: 'accordé', driveFrom: 'Milia : ~35 min · Elafonisi : ~35 min' },
+      { name: 'Falassarna', lat: 35.4250, lon: 23.5680, type: 'spot', day: 'J5', desc: 'Sunset plan B', status: 'libre', driveFrom: 'Elafonisi : ~35 min · Milia : ~35 min' },
+      { name: 'Réthymnon', lat: 35.3667, lon: 24.4740, type: 'spot', day: 'J6', desc: 'Journée ville · route vers Sud', status: 'libre', driveFrom: 'Milia : ~1h45 · Base Sud : ~1h–1h15' },
+      { name: 'Imbros gorge', lat: 35.2150, lon: 24.3730, type: 'spot', day: 'J7', desc: 'Randonnée 7 km', status: 'libre', driveFrom: 'Base Sud : ~45 min' },
+      { name: 'Frangokastello', lat: 35.1900, lon: 24.5200, type: 'spot', day: 'J7', desc: 'Château + plage', status: 'libre', driveFrom: 'Base Sud : ~25 min · Imbros : ~20 min' },
+      { name: 'Preveli', lat: 35.1500, lon: 24.5330, type: 'spot', day: 'J8', desc: 'Plage aux palmiers', status: 'libre', driveFrom: 'Base Sud : ~25–30 min' },
+      { name: 'Ilingas beach', lat: 35.2000, lon: 24.1200, type: 'activity', day: 'J8', desc: 'Kayak 1/07 10h · 80 € · attente confirmation', status: 'soumis', driveFrom: 'Triopetra : ~50–60 min' },
+      { name: 'Loutro', lat: 35.2000, lon: 24.0830, type: 'activity', day: 'J8', desc: 'Kayak → Loutro · 80€', status: 'accordé', driveFrom: 'Sfakia : kayak (~30 min)' },
+      { name: 'Triopetra', lat: 35.1300, lon: 24.7050, type: 'spot', day: 'J9', desc: 'Plage 3 rochers', status: 'libre', driveFrom: 'Base Sud : ~15–20 min' },
+      { name: 'Aradena', lat: 35.2330, lon: 24.1000, type: 'spot', day: 'J9', desc: 'Canyon + pont', status: 'libre', driveFrom: 'Base Sud : ~30 min' },
+      { name: 'Stagakis', lat: 35.3720, lon: 24.4720, type: 'activity', day: 'J10', desc: 'Atelier lyre · 3/07 ~16h', status: 'confirmé', driveFrom: 'Arcus : ~10 min' },
+      { name: 'Apithano', lat: 35.3800, lon: 24.5200, type: 'activity', day: 'J11', desc: 'Miel · 4/07 matin · gratuit', status: 'accordé', driveFrom: 'Arcus : ~25–30 min' },
+      { name: 'Lyrarakis', lat: 35.1542, lon: 25.1086, type: 'activity', day: 'J11', desc: 'Picnic 11h30 · excursion est depuis Arcus', status: 'confirmé', driveFrom: 'Arcus : ~45 min' },
+      { name: 'Margarites', lat: 35.3760, lon: 24.4740, type: 'spot', day: 'J11', desc: 'Poterie · alt. Apithano', status: 'libre', driveFrom: 'Arcus : ~25 min' }
+    ];
+    var routeNames = ['Galaxy HER', 'Milia', 'Réthymnon', 'Triopetra Notos', 'Georgioupoli', 'Arcus'];
+
+    function makeIcon(color) {
+      return L.divIcon({
+        className: '',
+        html: '<div style="background:' + color + ';width:12px;height:12px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)"></div>',
+        iconSize: [12, 12], iconAnchor: [6, 6]
+      });
+    }
+
+    function getWaypoint(name) {
+      return waypoints.find(function (w) { return w.name === name; });
+    }
+
+    var map = L.map('map', { scrollWheelZoom: false, minZoom: 7, maxZoom: 14 });
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap &copy; CARTO'
+    }).addTo(map);
+
+    var layers = { hotel: [], activity: [], spot: [], pending: [] };
+    waypoints.forEach(function (wp) {
+      var ll = [wp.lat, wp.lon];
+      var popupHtml = '<b>' + wp.name + '</b><br><em>' + wp.day + '</em> · ' + wp.status + '<br>' + wp.desc;
+      if (wp.driveFrom) popupHtml += '<br><strong>Trajet :</strong> ' + wp.driveFrom;
+      var marker = L.marker(ll, { icon: makeIcon(COLORS[wp.type]) })
+        .bindPopup(popupHtml);
+      layers[wp.type].push(marker);
+      marker.addTo(map);
+    });
+
+    var routeCoords = routeNames.map(function (n) {
+      var wp = getWaypoint(n);
+      return wp ? [wp.lat, wp.lon] : null;
+    }).filter(Boolean);
+
+    var routeLine = L.polyline(routeCoords, { color: '#e98a15', weight: 3, dashArray: '8,10', opacity: 0.9 }).addTo(map);
+
+    var dayTripLine = L.polyline([
+      getWaypoint('Arcus'),
+      getWaypoint('Lyrarakis')
+    ].filter(Boolean).map(function (wp) { return [wp.lat, wp.lon]; }), {
+      color: '#2a9d8f', weight: 2, dashArray: '4,8', opacity: 0.55
+    }).addTo(map);
+
+    function fitMapView() {
+      var routeBounds = L.latLngBounds(routeCoords);
+      map.fitBounds(routeBounds.pad(0.12), { maxZoom: 10 });
+    }
+
+    function refreshMap() {
+      map.invalidateSize({ animate: false });
+      fitMapView();
+    }
+
+    setTimeout(refreshMap, 150);
+    window.addEventListener('resize', refreshMap);
+
+    var mapEl = document.getElementById('map');
+    if (mapEl && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        if (entries[0] && entries[0].isIntersecting) refreshMap();
+      }, { threshold: 0.15 }).observe(mapEl);
+    }
+
+    function toggleLayer(group, visible) {
+      group.forEach(function (m) {
+        if (visible) { if (!map.hasLayer(m)) map.addLayer(m); }
+        else { if (map.hasLayer(m)) map.removeLayer(m); }
+      });
+    }
+    document.getElementById('filter-hotels').addEventListener('change', function (e) { toggleLayer(layers.hotel, e.target.checked); });
+    document.getElementById('filter-activities').addEventListener('change', function (e) { toggleLayer(layers.activity, e.target.checked); });
+    document.getElementById('filter-spots').addEventListener('change', function (e) { toggleLayer(layers.spot, e.target.checked); });
+    document.getElementById('filter-pending').addEventListener('change', function (e) { toggleLayer(layers.pending, e.target.checked); });
+    document.getElementById('filter-route').addEventListener('change', function (e) {
+      if (e.target.checked) {
+        routeLine.addTo(map);
+        dayTripLine.addTo(map);
+      } else {
+        map.removeLayer(routeLine);
+        map.removeLayer(dayTripLine);
+      }
+    });
+  })();
+  </script>
+</body>
+</html>
